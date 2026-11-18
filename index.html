@@ -238,7 +238,7 @@ footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
 
 <script>
 "use strict";
-const APP_VERSION = "1.3.0";
+const APP_VERSION = "1.4.0";
 const LLUNA_URL = "https://lluna-web-pearl.vercel.app/";
 const KEY = "finances_v1";
 const CATS_DEF = [
@@ -246,7 +246,6 @@ const CATS_DEF = [
   { id: "soparfora", nom: "Sopar fora", em: "🍽️", pct: 30 },
   { id: "oci", nom: "Oci", em: "🎉", pct: 20 },
   { id: "emergencia", nom: "Emergència", em: "🚨", pct: 20 },
-  { id: "fixos", nom: "Fixos", em: "📌", pct: 0, fix: 3.5 },
 ];
 const ESTALVI = { id: "estalvi", nom: "Estalvi", em: "🐷" };
 
@@ -262,6 +261,26 @@ function nouEstat() {
 function migra(s) {
   const f = s.cats.find(c => c.id === "fixos"), e = s.cats.find(c => c.id === "emergencia");
   if (f && f.fix == null && Number(f.pct) === 5 && e && Number(e.pct) === 15) { f.pct = 0; f.fix = 3.5; e.pct = 20; }
+  // 1.4.0: Fixos desapareix ("se me clava ahí diners per la cara"). El que hi haja acumulat passa a
+  // l'estalvi amb un moviment visible, i si tenia percentatge, va a Emergència perquè la resta sume 100.
+  const fx = s.cats.find(c => c.id === "fixos");
+  if (fx) {
+    let saldo = 0;
+    for (const m of s.movs) {
+      if (m.tipus === "ingres" && m.rep) saldo += Number(m.rep.fixos) || 0;
+      else if (m.tipus === "despesa" && m.cat === "fixos") saldo -= m.imp;
+      else if (m.tipus === "traspas") { if (m.de === "fixos") saldo -= m.imp; if (m.a === "fixos") saldo += m.imp; }
+    }
+    saldo = Math.round(saldo * 100) / 100;
+    if (Math.abs(saldo) >= 0.01) {
+      const d = new Date(), avui = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      s.movs.push({ id: "fixos-tancat", tipus: "traspas", imp: Math.abs(saldo), de: saldo > 0 ? "fixos" : "estalvi", a: saldo > 0 ? "estalvi" : "fixos",
+        nota: "Fixos eliminat: el que hi quedava passa a l'estalvi", data: avui, ts: Date.now() });
+    }
+    if (Number(fx.pct) > 0) { const em = s.cats.find(c => c.id === "emergencia") || s.cats.find(c => c.id !== "fixos"); if (em) em.pct = Number(em.pct) + Number(fx.pct); }
+    s.cats = s.cats.filter(c => c.id !== "fixos");
+    s.retirades = [...(s.retirades || []), { id: fx.id, nom: fx.nom, em: fx.em }];
+  }
   return s;
 }
 function load() {
@@ -295,7 +314,7 @@ function mesDe(ymd) { return ymd.slice(0, 7); }
 function mesActual(off) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() + off); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
 function nomMes(mk) { const [y, m] = mk.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("ca-ES", { month: "long", year: "numeric" }); }
 function nomDia(ymd) { const [y, m, d] = ymd.split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString("ca-ES", { weekday: "long", day: "numeric", month: "long" }); }
-function compte(id) { return id === "estalvi" ? ESTALVI : (S.cats.find(c => c.id === id) || { id, nom: id, em: "❓" }); }
+function compte(id) { return id === "estalvi" ? ESTALVI : (S.cats.find(c => c.id === id) || (S.retirades || []).find(c => c.id === id) || { id, nom: id, em: "❓" }); }
 function avisa(t) {
   document.getElementById("live").textContent = t;
   document.querySelectorAll(".toast").forEach(t => t.remove());
@@ -490,7 +509,7 @@ function vResum() {
     if (m.tipus === "traspas") { if (m.a === "estalvi") est = r2(est + m.imp); if (m.de === "estalvi") est = r2(est - m.imp); }
   }
   const max = Math.max(0, ...Object.values(g));
-  const barres = S.cats.map(c => {
+  const barres = [...S.cats, ...(S.retirades || []).filter(c => g[c.id])].map(c => {
     const v = g[c.id] || 0;
     return `<div class="hb"><span>${c.em} ${esc(c.nom)}</span><strong class="num">${eur(v)}${tot ? ` · ${Math.round(v / tot * 100)}%` : ""}</strong>
       <span class="bar" aria-hidden="true"><i style="width:${max ? v / max * 100 : 0}%"></i></span></div>`;
@@ -523,7 +542,7 @@ function vAjustos() {
   return `<h1>Ajustos</h1>
     <section class="card">
       <h2 style="margin-top:0">Com es reparteixen els ingressos</h2>
-      <p class="hint" style="margin-top:0">Quan entren diners, de la part que no va a l'estalvi primer ix la quantitat fixa (€) i la resta es reparteix amb estos percentatges, que han de sumar 100%. Canviar-los no toca el que ja estava repartit.</p>
+      <p class="hint" style="margin-top:0">Quan entren diners, la part que no va a l'estalvi es reparteix amb estos percentatges, que han de sumar 100%. Canviar-los no toca el que ja estava repartit.</p>
       <form id="fPct" novalidate>${rows}
         <div class="sum" id="pctSum" aria-live="polite"></div>
         <button class="btn pri block" type="submit" id="pctSave" style="margin-top:12px">Guardar</button>

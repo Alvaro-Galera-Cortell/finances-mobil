@@ -14,7 +14,8 @@ Publicada a GitHub Pages; s'instal·la des de Safari amb «Afegir a la pantalla 
   **reparteix per percentatges** entre categories. El repartiment queda guardat al moviment (`rep`):
   canviar els percentatges després no reescriu el passat.
 - Saldo d'una categoria = repartit + traspassos d'entrada − eixides − despeses. Total = estalvi + categories.
-- Categories de partida: Capritxos 30 · Sopar fora 30 · Oci 20 · Emergència 20 (%) i Fixos 3,50 € fixos per ingrés (`fix`). Les quantitats fixes ixen primer; la resta, per %.
+- Categories de partida: Capritxos 30 · Sopar fora 30 · Oci 20 · Emergència 20 (%). El codi encara admet quantitats fixes (`fix`), però ja no n'hi ha cap.
+- **Fixos eliminat a la 1.4.0** (*"se me clava ahí diners per la cara"*): `migra()` passa el saldo acumulat a l'estalvi amb un traspàs visible (`id: fixos-tancat`, una sola vegada) i la guarda a `S.retirades` perquè els moviments vells mostren el seu nom.
 - Dades només en `localStorage["finances_v1"]` del mòbil. Còpia: Ajustos → Fer una còpia (JSON).
 
 ## Actualitzar
