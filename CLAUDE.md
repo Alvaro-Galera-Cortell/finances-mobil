@@ -1,4 +1,6 @@
-# Finances (mòbil)
+# Dinerito (mòbil)
+
+Abans «Finances»: rebatejada el 09/12/2026. La clau de localStorage NO canvia (les dades segueixen).
 
 App web d'un sol fitxer per controlar els diners en el mòbil. Tota la interfície en valencià.
 Publicada a GitHub Pages; s'instal·la des de Safari amb «Afegir a la pantalla d'inici».

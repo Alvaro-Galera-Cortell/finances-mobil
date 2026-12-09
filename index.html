@@ -7,9 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Finances">
+<meta name="apple-mobile-web-app-title" content="Dinerito">
 <meta name="description" content="Els meus diners: estalvi i despesa per categories.">
-<title>Finances</title>
+<title>Dinerito</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
@@ -238,7 +238,7 @@ footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:24px}
 
 <script>
 "use strict";
-const APP_VERSION = "1.4.0";
+const APP_VERSION = "1.4.1";
 const LLUNA_URL = "https://lluna-web-pearl.vercel.app/";
 const KEY = "finances_v1";
 const CATS_DEF = [
@@ -365,7 +365,7 @@ function render() {
   tabs.hidden = false;
   tabs.querySelectorAll("[data-v]").forEach(b => { if (b.dataset.v === vista) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   const html = { inici: vInici, moviments: vMoviments, resum: vResum, ajustos: vAjustos }[vista]();
-  app.innerHTML = `<main class="wrap" id="main">${html}<footer>Finances · v${APP_VERSION} · les dades només estan en aquest mòbil</footer></main>`;
+  app.innerHTML = `<main class="wrap" id="main">${html}<footer>Dinerito · v${APP_VERSION} · les dades només estan en aquest mòbil</footer></main>`;
   ({ inici: lligaInici, moviments: lligaMoviments, resum: lligaResum, ajustos: lligaAjustos })[vista]();
 }
 
